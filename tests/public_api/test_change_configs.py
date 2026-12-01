@@ -1,8 +1,23 @@
 from pathlib import Path
-from pythonQEPest.providers.json_provider import JSONConfigProvider
+from pythonQEPest.providers import (
+    DefaultConfigProvider,
+    JSONConfigProvider,
+    TXTConfigProvider,
+    __all__ as providers_all,
+)
 
 
 class TestChangeConfigs:
+    def test_providers_package_exports_match_all(self):
+        assert set(providers_all) == {
+            "DefaultConfigProvider",
+            "JSONConfigProvider",
+            "TXTConfigProvider",
+        }
+        assert DefaultConfigProvider is not None
+        assert JSONConfigProvider is not None
+        assert TXTConfigProvider is not None
+
     def test_load_raw_json(self):
         data = {
             "herb": {

@@ -104,8 +104,9 @@ class TestCopySelected:
         clip.copy.assert_called_once()
         mb.showinfo.assert_called_once()
         args = clip.copy.call_args[0][0]
-        assert "test_mol" in args
-        assert "100" in args
+        lines = args.splitlines()
+        assert lines[0] == "Name\tMW\tLogP\tHBA\tHBD\tRB\tarR"
+        assert lines[1] == "test_mol\t100\t1.0\t2\t1\t3\t1"
 
     def test_copy_from_result_tree(self, crud):
         crud.data_tree.selection.return_value = ()
@@ -120,8 +121,9 @@ class TestCopySelected:
 
         clip.copy.assert_called_once()
         args = clip.copy.call_args[0][0]
-        assert "test_mol" in args
-        assert "QEH" in args
+        lines = args.splitlines()
+        assert lines[0] == "Name\tQEH\tQEI\tQEF"
+        assert lines[1] == "test_mol\t0.8\t0.6\t0.4"
 
     def test_without_pyperclip_shows_error(self, crud):
         crud.data_tree.selection.return_value = ("iid0",)

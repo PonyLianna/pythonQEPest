@@ -6,6 +6,7 @@ import ttkbootstrap as tb
 class EntryPanel(tb.LabelFrame):
     FIELDS = ["ID", "Name", "MW", "LogP", "HBA", "HBD", "RB", "arR"]
     NUMERIC = {
+        "ID": int,
         "MW": float,
         "LogP": float,
         "HBA": int,
@@ -63,6 +64,7 @@ class EntryPanel(tb.LabelFrame):
         self.save_btn.pack(side="right")
 
         self._setup_mode("add")
+        self._fill(["0", "", "", "", "", "", "", ""])
 
     def set_on_save(self, callback):
         self._on_save = callback
@@ -103,10 +105,8 @@ class EntryPanel(tb.LabelFrame):
         if self._mode == "edit" and self._orig_values:
             self._fill(self._orig_values)
         else:
-            for entry in self._entries.values():
-                entry.configure(state="normal")
-                entry.delete(0, "end")
-            self.id_entry.configure(state="readonly")
+            current_id = self.id_entry.get().strip() or "0"
+            self._fill([current_id, "", "", "", "", "", "", ""])
 
     def _save(self):
         values = []
