@@ -38,7 +38,8 @@ class QEPestInput(BaseModel):
             from rdkit.Chem import Descriptors
         except ImportError:
             logger.warning(
-                "RDKit is not installed. Install it with: poetry install --with rdkit. "
+                "RDKit is not installed. Install it with: "
+                "pip install 'pythonQEPest[rdkit]' or poetry install --extras rdkit. "
                 "Returning QEPestInput with default values."
             )
             return cls(name=name)
