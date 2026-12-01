@@ -7,6 +7,20 @@ except ImportError:
 
 from pythonQEPest.gui.utility.DataManager import DataManager
 
+_PYPERCLIP_MISSING_MSG = (
+    "pyperclip module is not installed. Install it with command "
+    "'pip install .[gui]' or 'poetry install --extras gui' "
+    "to enable clipboard functionality."
+)
+
+
+def _split_row(line: str) -> list[str]:
+    stripped = line.strip()
+    parts = stripped.split("\t")
+    if len(parts) != 7 and "," in stripped:
+        parts = [p.strip() for p in stripped.split(",")]
+    return parts
+
 
 class GUIActionsCRUD:
     def __init__(self, data_tree, result_tree, save_button, entry_panel):
@@ -55,22 +69,20 @@ class GUIActionsCRUD:
         selected_result_tree = self.result_tree.selection()
 
         if not (selected_data_tree or selected_result_tree):
-            messagebox.showwarning("Select Entry", "Select Entry for coping")
+            messagebox.showwarning("Select Entry", "Select Entry for copying")
             return
 
         rows_text = []
         if selected_data_tree:
             rows_text.append(
-                "\t".join(
-                    map(str, ("ID", "Name", "MW", "LogP", "HBA", "HBD", "RB", "arR"))
-                )
+                "\t".join(("Name", "MW", "LogP", "HBA", "HBD", "RB", "arR"))
             )
             for item in selected_data_tree:
                 values = self.data_tree.item(item, "values")[1:]
                 rows_text.append("\t".join(map(str, values)))
 
         if selected_result_tree:
-            rows_text.append("\t".join(map(str, ("ID", "Name", "QEH", "QEI", "QEF"))))
+            rows_text.append("\t".join(("Name", "QEH", "QEI", "QEF")))
             for item in selected_result_tree:
                 values = self.result_tree.item(item, "values")[1:]
                 rows_text.append("\t".join(map(str, values)))
@@ -78,12 +90,7 @@ class GUIActionsCRUD:
         data_str = "\n".join(rows_text)
 
         if not pyperclip:
-            messagebox.showerror(
-                "Error",
-                "pyperclip module is not installed. Install it with command"
-                + "'pip install .[gui]' or 'poetry install --with ui'"
-                + "to enable copy functionality.",
-            )
+            messagebox.showerror("Error", _PYPERCLIP_MISSING_MSG)
             return
 
         pyperclip.copy(data_str)
@@ -91,12 +98,7 @@ class GUIActionsCRUD:
 
     def paste_entries(self, *args, **kwargs):
         if not pyperclip:
-            messagebox.showerror(
-                "Error",
-                "pyperclip module is not installed. Install it with command"
-                + "'pip install .[gui]' or 'poetry install --with ui'"
-                + "to enable copy functionality.",
-            )
+            messagebox.showerror("Error", _PYPERCLIP_MISSING_MSG)
             return
 
         clipboard_text = pyperclip.paste()
@@ -109,7 +111,7 @@ class GUIActionsCRUD:
 
         self.data_manager.push_undo()
         for line in lines:
-            parts = line.strip().split("\t")
+            parts = _split_row(line)
             if len(parts) == 7:
                 try:
                     float(parts[1])
@@ -134,17 +136,17 @@ class GUIActionsCRUD:
             messagebox.showwarning("Select Entry", "Select the entry to delete.")
             return
 
-        idxs_to_remove = []
+        idxs_to_remove: set[int] = set()
 
         self.data_manager.push_undo()
         for item in selected_data:
             values = self.data_tree.item(item, "values")
-            idxs_to_remove.append(int(values[0]))
+            idxs_to_remove.add(int(values[0]))
             self.data_tree.delete(item)
 
         for item in selected_result:
             values = self.result_tree.item(item, "values")
-            idxs_to_remove.append(int(values[0]))
+            idxs_to_remove.add(int(values[0]))
             self.result_tree.delete(item)
 
         for child in self.result_tree.get_children(""):
@@ -158,6 +160,9 @@ class GUIActionsCRUD:
         self.data_manager.remove_result_by_ids(idxs_to_remove)
         self.data_manager.remove_file_by_ids(idxs_to_remove)
 
+        if not self.data_manager.result_data:
+            self.save_button.config(state="disabled")
+
         messagebox.showinfo("Deleted", "The selected records have been deleted.")
 
     def clear_everything(self, *args, **kwargs):
@@ -167,4 +172,5 @@ class GUIActionsCRUD:
 
         self.data_tree.delete(*self.data_tree.get_children())
         self.result_tree.delete(*self.result_tree.get_children())
+        self.entry_panel.clear_for_add(0)
         self.save_button.config(state="disabled")

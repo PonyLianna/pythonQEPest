@@ -1,4 +1,3 @@
-import pytest
 from pydantic import BaseModel
 
 from pythonQEPest import QEPest, QEPestData, QEPestInput, QEPestOutput
@@ -102,7 +101,6 @@ class TestPublicAPI:
             "qe_fung": 0.677,
         }
 
-    @pytest.mark.skip(reason="Need to find optional approach")
     def test_helpers_imports(self):
         try:
             from pythonQEPest.helpers import (

@@ -1,8 +1,23 @@
 from pathlib import Path
-from pythonQEPest.providers.json_provider import JSONConfigProvider
+from pythonQEPest.providers import (
+    DefaultConfigProvider,
+    JSONConfigProvider,
+    TXTConfigProvider,
+    __all__ as providers_all,
+)
 
 
 class TestChangeConfigs:
+    def test_providers_package_exports_match_all(self):
+        assert set(providers_all) == {
+            "DefaultConfigProvider",
+            "JSONConfigProvider",
+            "TXTConfigProvider",
+        }
+        assert DefaultConfigProvider is not None
+        assert JSONConfigProvider is not None
+        assert TXTConfigProvider is not None
+
     def test_load_raw_json(self):
         data = {
             "herb": {
@@ -62,3 +77,28 @@ class TestChangeConfigs:
 
         herb_norm = config.get_normaliser("herb")
         assert herb_norm == (100.0, 100.0, 100.0, 100.0, 100.0, 100.0)
+
+    def test_txt_provider_load_from_file(self, tmp_path):
+        txt_file = tmp_path / "config.txt"
+        txt_file.write_text(
+            "# Sample custom config\n"
+            "[herb]\n"
+            "coefficients = 10,20,30,40, 15,25,35,45, 12,22,32,42, "
+            "18,28,38,48, 11,21,31,41, 14,24,34,44\n"
+            "normaliser = 100,100,100,100,100,100\n",
+            encoding="utf-8",
+        )
+
+        config = TXTConfigProvider(txt_file).load()
+
+        assert config.get_pest_names() == ["herb"]
+        assert len(config.get_coefficients("herb")) == 6
+        assert config.get_coefficients("herb")[0] == (10.0, 20.0, 30.0, 40.0)
+        assert config.get_normaliser("herb") == (
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+        )

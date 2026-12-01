@@ -1,5 +1,7 @@
-import ttkbootstrap as tb
+import tkinter as tk
+from tkinter import ttk
 
+import ttkbootstrap as tb
 from dotenv import load_dotenv
 
 from pythonQEPest.logger import init_logger
@@ -21,6 +23,19 @@ from pythonQEPest.gui.gui_meta import QEPestMeta
 
 
 class GUI(QEPestMeta):
+    @staticmethod
+    def _is_text_input(event) -> bool:
+        widget = getattr(event, "widget", None)
+        return isinstance(widget, (tk.Entry, ttk.Entry, tk.Text))
+
+    def _guard_entry_shortcut(self, handler):
+        def _wrapped(event=None):
+            if event is not None and self._is_text_input(event):
+                return
+            handler(event)
+
+        return _wrapped
+
     def treeview_sort_column(self, treeview, col, reverse):
         for c in treeview["columns"]:
             text = c
@@ -51,8 +66,6 @@ class GUI(QEPestMeta):
                 other.move(id_to_item[match_id], "", index)
 
     def build_gui(self):
-        self.file_data = []
-
         self.buttons_frame = ButtonsFrame(root=self.root)
 
         tree_frame = tb.Frame(self.root)
@@ -99,14 +112,24 @@ class GUI(QEPestMeta):
         self.data_tree.bind(
             "<<TreeviewSelect>>", self.actions_crud.sync_selection_to_panel
         )
-        self.root.bind("<Delete>", self.actions_crud.delete_selected)
+        self.root.bind(
+            "<Delete>", self._guard_entry_shortcut(self.actions_crud.delete_selected)
+        )
         self.root.bind("<Control-s>", self.actions_other.save_result)
         self.root.bind("<Control-o>", self.actions_other.load_file)
-        self.root.bind("<Control-z>", self.actions_crud.undo)
+        self.root.bind(
+            "<Control-z>", self._guard_entry_shortcut(self.actions_crud.undo)
+        )
 
         if pyperclip:
-            self.root.bind("<Control-v>", self.actions_crud.paste_entries)
-            self.root.bind("<Control-c>", self.actions_crud.copy_selected)
+            self.root.bind(
+                "<Control-v>",
+                self._guard_entry_shortcut(self.actions_crud.paste_entries),
+            )
+            self.root.bind(
+                "<Control-c>",
+                self._guard_entry_shortcut(self.actions_crud.copy_selected),
+            )
 
 
 def main() -> int:

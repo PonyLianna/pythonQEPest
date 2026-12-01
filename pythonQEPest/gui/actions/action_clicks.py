@@ -31,7 +31,10 @@ class GUIActionsClicks:
             return
 
         col_index = int(col.replace("#", "")) - 1
-        col_id = widget["columns"][col_index]
+        columns = widget["columns"]
+        if col_index < 0 or col_index >= len(columns):
+            return
+        col_id = columns[col_index]
 
         max_width = max(
             [len(str(widget.set(k, col_id))) for k in widget.get_children("")]

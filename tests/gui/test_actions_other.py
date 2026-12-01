@@ -102,6 +102,26 @@ class TestSaveFromPanel:
 
         assert actions.data_manager.result_data[0][1] == "CmpRenamed"
 
+    def test_edit_mode_syncs_result_tree_by_id_when_iids_differ(self, actions):
+        actions.data_manager.add_result((0, "test_mol", 0.8, 0.6, 0.4))
+        actions.result_tree.exists.return_value = False
+        actions.result_tree.get_children.return_value = ("res_different_iid",)
+        actions.result_tree.set.return_value = "0"
+        actions.result_tree.item.return_value = ("0", "test_mol", 0.8, 0.6, 0.4)
+        actions.data_tree.set.return_value = "0"
+
+        actions.save_from_panel(
+            "edit",
+            "data_iid0",
+            ("0", "RenamedMol", 150.0, 1.5, 3, 2, 4, 2),
+        )
+
+        assert actions.data_manager.file_data[0][0] == 0
+        assert actions.data_manager.result_data[0][1] == "RenamedMol"
+        actions.result_tree.item.assert_any_call(
+            "res_different_iid", values=("0", "RenamedMol", 0.8, 0.6, 0.4)
+        )
+
     def test_edit_mode_no_result_tree_match_skips_sync(self, actions):
         actions.result_tree.exists.return_value = False
 
@@ -175,7 +195,8 @@ class TestSaveResult:
 
         m.assert_called_once_with("output.txt", "w", encoding="utf-8")
         handle = m()
-        handle.write.assert_called()
+        written = "".join(c.args[0] for c in handle.write.call_args_list)
+        assert written == "Name\tQEH\tQEI\tQEF\ntest_mol\t0.8\t0.6\t0.4\n"
         assert actions_other.messagebox.showinfo.called
 
     def test_no_file_selected_does_nothing(self, actions):
@@ -201,6 +222,22 @@ class TestLoadFile:
 
         assert len(actions.data_manager.file_data) == 2
         assert actions_other.messagebox.showinfo.called
+
+    def test_loads_comma_separated_csv_and_clears_stale_results(self, actions):
+        actions.data_manager.add_result((0, "old_mol", 0.5, 0.5, 0.5))
+        csv_data = (
+            "Name,MW,LogP,HBA,HBD,RB,arR\n"
+            "mol_a,100,1.0,2,1,3,1\n"
+            "mol_b,200,2.0,3,2,4,2\n"
+        )
+        actions_other.filedialog.askopenfilename.return_value = "input.csv"
+
+        with patch("builtins.open", mock_open(read_data=csv_data)):
+            actions.load_file()
+
+        assert len(actions.data_manager.file_data) == 2
+        assert actions.data_manager.result_data == []
+        actions.save_button.config.assert_called_with(state="disabled")
 
     def test_skips_invalid_lines(self, actions):
         csv_data = "badline\ntest_mol2\t200\t2.0\t3\t2\t4\t2\n"
