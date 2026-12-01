@@ -1,20 +1,7 @@
-from tkinter.ttk import Treeview
+from pythonQEPest.gui.elements.BaseTree import BaseTree
 
 
-class ResultTree(Treeview):
+class ResultTree(BaseTree):
     def __init__(self, parent, *args, **kwargs):
         columns = ("ID", "Name", "QEH", "QEI", "QEF")
-        super().__init__(parent, *args, columns=columns, show="headings", **kwargs)
-
-        for col in columns:
-            self.heading(col, text=col)
-
-    def set_actions(self, sort_column, actions_clicks):
-        for col in self["columns"]:
-            self.heading(
-                col, text=col, command=lambda _col=col: sort_column(self, _col, False)
-            )
-
-        self.bind("<Button-3>", actions_clicks.on_treeview_click_right)
-
-        self.bind("<Double-1>", actions_clicks.resize_columns)
+        super().__init__(parent, columns, *args, **kwargs)
