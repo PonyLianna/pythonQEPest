@@ -1,6 +1,8 @@
 from typing import get_type_hints
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from pythonQEPest.gui.elements import BaseTree, DataTree, ResultTree
 from pythonQEPest.gui.utility.DataManager import DataManager
 
@@ -102,6 +104,8 @@ class TestGUIHelpersAndGuards:
 
     def test_entry_shortcut_guard_skips_text_inputs(self):
         import tkinter as tk
+
+        pytest.importorskip("ttkbootstrap")
         from pythonQEPest.gui.gui import GUI
 
         handler = MagicMock()

@@ -4,6 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
+pytest.importorskip("ttkbootstrap")
+
 from pythonQEPest.gui.gui import GUI
 from pythonQEPest.gui.utility.DataManager import DataManager, DataManagerMeta
 

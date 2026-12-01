@@ -1,3 +1,5 @@
+import pytest
+
 from pythonQEPest.dto.QEPestInput import QEPestInput
 
 
@@ -74,6 +76,7 @@ class TestQEPestInput:
         assert qepest_input.aromatic_rings == self.aromatic_rings
 
     def test_qepest_input_smiles(self):
+        pytest.importorskip("rdkit")
         qepest_input = QEPestInput.from_smiles(
             "C1=CC(=NC(=C1Cl)C(=O)O)Cl", name="Clopyralid"
         )
