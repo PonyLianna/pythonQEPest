@@ -27,11 +27,11 @@ mol = QEPestInput(
 )
 
 out = model.compute_params(mol)
-print(out.name)             # "mol1"
-print(out.data.qe_herb)     # 0.8511
-print(out.data.qe_insect)   # 0.5339
-print(out.data.qe_fung)     # 0.6224
-print(out.to_array())       # ["mol1", 0.8511, 0.5339, 0.6224]
+print(out.name)  # "mol1"
+print(out.data.qe_herb)  # 0.8511
+print(out.data.qe_insect)  # 0.5339
+print(out.data.qe_fung)  # 0.6224
+print(out.to_array())  # ["mol1", 0.8511, 0.5339, 0.6224]
 ```
 
 #### `QEPestInput`
@@ -97,12 +97,14 @@ from pythonQEPest import QEPest
 from pythonQEPest.config import ConfigProvider, QEPestConfig
 from pythonQEPest.providers import JSONConfigProvider
 
+
 class PathJSONProvider(ConfigProvider):
     def __init__(self, path: str):
         self.path = path
 
     def load(self) -> QEPestConfig:
         return JSONConfigProvider().load(self.path)
+
 
 model = QEPest(provider=PathJSONProvider("my_config.json"))
 ```

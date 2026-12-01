@@ -55,8 +55,8 @@ Download standalone executables from [GitHub Releases](https://github.com/PonyLi
 
 | Platform | Download |
 | --- | --- |
-| Windows CLI | [pythonQEPest-win64.exe](https://github.com/PonyLianna/pythonQEPest/releases/download/v2.0.0-alpha.5/pythonQEPest-2.0.0a5-win64.exe) |
-| Windows GUI | [pythonQEPest-GUI-win64.exe](https://github.com/PonyLianna/pythonQEPest/releases/download/v2.0.0-alpha.5/pythonQEPest-GUI-2.0.0a5-win64.exe) |
+| Windows CLI | [pythonQEPest-win64.exe](https://github.com/PonyLianna/pythonQEPest/releases/download/v2.0.1/pythonQEPest-2.0.1-win64.exe) |
+| Windows GUI | [pythonQEPest-GUI-win64.exe](https://github.com/PonyLianna/pythonQEPest/releases/download/v2.0.1/pythonQEPest-GUI-2.0.1-win64.exe) |
 
 ---
 
@@ -81,11 +81,11 @@ inp = QEPestInput(
 
 result = qepest.compute_params(inp)
 
-print(result.name)             # mol1
-print(result.data.qe_herb)     # 0.8511
-print(result.data.qe_insect)   # 0.5339
-print(result.data.qe_fung)     # 0.6224
-print(result.to_array())       # ['mol1', 0.8511, 0.5339, 0.6224]
+print(result.name)  # mol1
+print(result.data.qe_herb)  # 0.8511
+print(result.data.qe_insect)  # 0.5339
+print(result.data.qe_fung)  # 0.6224
+print(result.to_array())  # ['mol1', 0.8511, 0.5339, 0.6224]
 ```
 
 Or directly from a SMILES string (requires `pythonQEPest[rdkit]`):
