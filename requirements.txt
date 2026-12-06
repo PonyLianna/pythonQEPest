@@ -37,7 +37,7 @@ nh3==0.3.8
 nodeenv==1.12.0
 numpy==2.5.5
 packaging==26.4
-pbs-installer==2026.11.24
+pbs-installer==2026.12.1
 pefile==2024.8.26
 pillow==13.0.0
 pkginfo==2.0
