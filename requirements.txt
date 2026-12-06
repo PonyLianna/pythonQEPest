@@ -12,7 +12,7 @@ colorama==0.4.6
 coverage==7.18.0
 crashtest==0.4.1
 distlib==0.4.4
-docutils==0.23
+docutils==0.23.1
 dulwich==1.2.22
 fastjsonschema==2.22.3
 filelock==4.3.2
